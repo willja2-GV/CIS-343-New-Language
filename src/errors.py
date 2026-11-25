@@ -24,5 +24,11 @@ class error_handling:
 
     @staticmethod
     def runtimeError(error):
-        print(error.getMessage() + "\n[line " + error.token.line + "]")
+        print(f"{error}\n[line {error.token.line}]", file=sys.stderr)
         error_handling.hadRuntimeError = True
+
+
+class RuntimeError(Exception):
+    def __init__(self, token, message):
+        super().__init__(message)
+        self.token = token

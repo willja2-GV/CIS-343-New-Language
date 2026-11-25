@@ -3,7 +3,7 @@ from errors import error_handling
 from syntax import Expr as expr
 from syntax import binary, literal, unary, grouping, variable
 from syntax import Stmt
-from syntax import expression, Print, Var, block
+from syntax import expression, Print, Var, block, assign
 Stmt.block = block
 Stmt.Print = Print
 Stmt.expression = expression
@@ -13,6 +13,7 @@ expr.unary = unary
 expr.literal = literal
 expr.grouping = grouping
 expr.variable = variable
+expr.assign = assign
 
 class Parser():
     class ParseError(RuntimeError):
@@ -192,7 +193,7 @@ class Parser():
             equals = self.previous()
             value = self.assignment()
             if isinstance(expression, expr.variable):
-                name = expr.variable.name
+                name = expression.name
                 return expr.assign(name, value)
             self.error(equals, "Invalid assignment target.")
         return expression

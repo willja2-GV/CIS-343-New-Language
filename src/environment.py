@@ -1,3 +1,5 @@
+from errors import error_handling
+from errors import RuntimeError
 class Environment:
     def __init__(self, enclosing = None):
         self.values = {}
@@ -12,10 +14,10 @@ class Environment:
 
     def assign(self, name, value):
         if name.lexeme in self.values:
-            self.values.update({name : value})
+            self.values.update({name.lexeme : value})
             return 
         if self.enclosing is not None:
-            self.enclosing.asign(name, value)
+            self.enclosing.assign(name, value)
             return
         raise RuntimeError(name, f"Undefined variable '{name.lexeme}'.")
     

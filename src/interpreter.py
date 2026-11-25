@@ -1,6 +1,6 @@
 from tokenType import TokenType
-from runtimeError import RuntimeError
 from errors import error_handling
+from errors import RuntimeError
 from environment import Environment
 
 class Interpreter():
@@ -12,8 +12,8 @@ class Interpreter():
         try:
             for statement in statements:
                 self.execute(statement)
-        except RuntimeError:
-            error_handling.error(RuntimeError)
+        except RuntimeError as error:
+            error_handling.runtimeError(error)
 
     def visitLiteralExpr(self, experssion):
         return experssion.value
