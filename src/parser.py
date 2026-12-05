@@ -3,7 +3,7 @@ from errors import error_handling
 from syntax import Expr as expr
 from syntax import binary, literal, unary, grouping, variable
 from syntax import Stmt
-from syntax import expression, Print, Var, block, assign
+from syntax import expression, Print, Var, block, assign, If, Logical, While
 Stmt.block = block
 Stmt.Print = Print
 Stmt.expression = expression
@@ -14,6 +14,9 @@ expr.literal = literal
 expr.grouping = grouping
 expr.variable = variable
 expr.assign = assign
+Stmt.If = If
+expr.Logical = Logical
+Stmt.While = While
 
 class Parser():
     class ParseError(RuntimeError):
@@ -157,11 +160,53 @@ class Parser():
         return statement
 
     def statement(self):
+        if self.match(TokenType.FOR):
+            return self.forStatement()
+        if self.match(TokenType.IF):
+            return self.ifStatement()
         if self.match(TokenType.PRINT):
             return self.printStatement()
+        if self.match(TokenType.WHILE):
+                    return self.whileStatement()
         if self.match(TokenType.LEFT_BRACE):
             return Stmt.block(self.block([]))
         return self.expressionStatement()
+
+    def forStatement(self):
+        self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'for'.")
+        if self.match(TokenType.SEMICOLON):
+            initializer = None
+        elif self.match(TokenType.VAR):
+            initializer = self.vardeclaration()
+        else:
+            initializer = self.expressionStatement()
+        condition = None
+        if not self.check(TokenType.SEMICOLON):
+            condition = self.expression()
+        self.consume(TokenType.SEMICOLON, "Expect ';' after loop condition.")
+        increment = None
+        if not self.check(TokenType.RIGHT_PAREN):
+            increment = self.expression()
+        self.consume(TokenType.RIGHT_PAREN, "Expect ')' after for clauses.")
+        body = self.statement()
+        if increment is not None:
+            body = Stmt.block([body, Stmt.expression(increment)])
+        if condition is None:
+            condition = expr.literal(True)
+        body = Stmt.While(condition, body)
+        if initializer is not None:
+            body = Stmt.block([initializer, body])
+        return body
+        
+    def ifStatement(self):
+        self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'if'.")
+        condition = self.expression()
+        self.consume(TokenType.RIGHT_PAREN, "Expect ')' after if condition.")
+        thenBranch = self.statement()
+        elseBranch = None
+        if self.match(TokenType.ELSE):
+            elseBranch = self.statement()
+        return Stmt.If(condition, thenBranch, elseBranch)
 
     def block(self, statements):
         while not self.check(TokenType.RIGHT_BRACE) and not self.isatend():
@@ -182,13 +227,20 @@ class Parser():
         self.consume(TokenType.SEMICOLON, "Expect ';' after variable declaration.")
         return Stmt.Var(name, initializer)
 
+    def whileStatement(self):
+        self.consume(TokenType.LEFT_PAREN, "Expect '(' after 'while'.")
+        condition = self.expression()
+        self.consume(TokenType.RIGHT_PAREN, "Expect ')' after condition.")
+        body = self.statement()
+        return Stmt.While(condition, body)
+
     def expressionStatement(self):
         expressions = self.expression()
         self.consume(TokenType.SEMICOLON, "Expect ';' after expression.")
         return Stmt.expression(expressions)
 
     def assignment(self):
-        expression = self.equality()
+        expression = self.Or()
         if self.match(TokenType.EQUAL):
             equals = self.previous()
             value = self.assignment()
@@ -197,3 +249,20 @@ class Parser():
                 return expr.assign(name, value)
             self.error(equals, "Invalid assignment target.")
         return expression
+
+    def Or(self):
+        expression = self.And()
+        while self.match(TokenType.OR):
+            operator = self.previous()
+            right = self.And()
+            expression = expr.Logical(expression, operator, right)
+        return expression
+
+    def And(self):
+        expression = self.equality()
+        while self.match(TokenType.AND):
+            operator = self.previous()
+            right = self.equality()
+            expression = expr.Logical(expression, operator, right)
+        return expression
+

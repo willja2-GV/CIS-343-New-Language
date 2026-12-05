@@ -18,6 +18,17 @@ class Interpreter():
     def visitLiteralExpr(self, experssion):
         return experssion.value
 
+    def visitLogicalExpr(self, expression):
+        left = self.evaluate(expression.left)
+        if expression.operator.type == TokenType.OR:
+            if self.isTruthy(left):
+                return left
+            else:
+                if not self.isTruthy(left):
+                    return left
+        return self.evaluate(expression.right)
+
+
     def visitGroupingExpr(self, expression):
         return self.evaluate(expression.expression)
 
@@ -44,6 +55,13 @@ class Interpreter():
         self.evaluate(Stmt.expression)
         return None
 
+    def visitIfStmt(self, Stmt):
+        if self.isTruthy(self.evaluate(Stmt.condition)):
+            self.execute(Stmt.thenBranch)
+        elif Stmt.elseBranch is not None:
+            self.execute(Stmt.elseBranch)
+        return None
+
     def visitPrintStmt(self, Stmt):
         value = self.evaluate(Stmt.expression)
         print(self.stringify(value))
@@ -54,6 +72,11 @@ class Interpreter():
         if Stmt.initializer is not None:
             value = self.evaluate(Stmt.initializer)
         self.environment.define(Stmt.name.lexeme, value)
+        return None
+
+    def visitWhileStmt(self, Stmt):
+        while self.isTruthy(self.evaluate(Stmt.condition)):
+            self.execute(Stmt.body)
         return None
 
     def visitAssignExpr(self, expr):

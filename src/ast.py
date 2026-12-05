@@ -11,9 +11,10 @@ class GenerateAst:
 
         GenerateAst.define_ast(outputDir, "Expr", ("Assign : Token name, Expr value", 
             "Binary : Expr left, Token operator, Expr right", "Grouping : Expr expression", "Literal : Object value", 
-            "Unary : Token operator, Expr right", "Variable : Token name"))
+            "Logical  : Expr left, Token operator, Expr right" "Unary : Token operator, Expr right", "Variable : Token name"))
         GenerateAst.define_ast(outputDir, "Stmt", ["Block : List<Stmt> statements", "Expression : Expr expression", 
-            "Print : Expr expression", "Var : Token name, Expr initializer"])
+            "If : Expr condition, Stmt thenBranch," + " Stmt elseBranch",
+            "Print : Expr expression", "Var : Token name, Expr initializer", "While : Expr condition, Stmt body"])
 
     def define_ast(outputDir, baseName, types):
         path = os.path.join(outputDir, f"{baseName}.java")
