@@ -2,11 +2,28 @@ from tokenType import TokenType
 from errors import error_handling
 from errors import RuntimeError
 from environment import Environment
+from TempythonCallable import TempythonCallable
+from TempythonFunction import TempythonFunction
+from Return import ReturnExcept
+import time
 
 class Interpreter():
     def __init__(self, visitor):
         self.visitor = visitor
-        self.environment = Environment()
+        self.globals = Environment()
+        self.environment = self.globals
+
+    class Interpreter():
+        def __init__(self):
+            self.globals.define("clock", TempythonCallable())
+
+            class TempythonCallable():
+                def arity(self):
+                    return 0
+                def call(self, interpreter, arguments):
+                    return float(int(time.time() * 1000)) / 1000.0
+                def __str__(self):
+                    return "<native fn>"
 
     def interpret(self, statements):
         try:
@@ -27,7 +44,6 @@ class Interpreter():
                 if not self.isTruthy(left):
                     return left
         return self.evaluate(expression.right)
-
 
     def visitGroupingExpr(self, expression):
         return self.evaluate(expression.expression)
@@ -55,6 +71,11 @@ class Interpreter():
         self.evaluate(Stmt.expression)
         return None
 
+    def visitFunctionStmt(self, Stmt):
+        function = TempythonFunction(Stmt, self.environment)
+        self.environment.define(Stmt.name.lexeme, function)
+        return None
+
     def visitIfStmt(self, Stmt):
         if self.isTruthy(self.evaluate(Stmt.condition)):
             self.execute(Stmt.thenBranch)
@@ -66,6 +87,12 @@ class Interpreter():
         value = self.evaluate(Stmt.expression)
         print(self.stringify(value))
         return None
+
+    def visitReturnStmt(self, Stmt):
+        value = None
+        if Stmt.value is not None:
+            value = self.evaluate(Stmt.value)
+        raise ReturnExcept(value)
 
     def visitVarStmt(self, Stmt):
         value = None
@@ -91,6 +118,8 @@ class Interpreter():
         if expression.operator.type == TokenType.MINUS:
             self.checkNumberOperand(expression.operator, right)
             return -float(right)
+        if expression.operator.type == TokenType.DOLLAR:
+            return isinstance(right, float) and right % 1 == 0
         return None
 
     def visitVariableExpr(self, expr):
@@ -161,6 +190,8 @@ class Interpreter():
             raise RuntimeError(expression.operator, "Operands must be two numbers or two strings.")
         if expression.operator.type == TokenType.SLASH:
             self.checkNumberOperands(expression.operator, left, right)
+            if right == 0:
+                raise RuntimeError(expression.operator, "Divide by 0 Error.")
             return self.convertValue(left) / self.convertValue(right)
         if expression.operator.type == TokenType.STAR:
             self.checkNumberOperands(expression.operator, left, right)
@@ -170,3 +201,17 @@ class Interpreter():
         if expression.operator.type == TokenType.EQUAL_EQUAL:
             return self.isEqual(left, right)
         return None
+
+    def visitCallExpr(self, expression):
+        callee = self.evaluate(expression.callee)
+        arguments = []
+        for argument in expression.arguments: 
+            arguments.append(self.evaluate(argument))
+        if not isinstance(callee, TempythonCallable):
+            raise RuntimeError(expression.paren, "Can only call functions and classes.")
+        function = callee
+        if len(arguments) != function.arity():
+            raise RuntimeError(expression.paren, f"Expected {function.arity()} arguments but got {len(arguments)}.")
+        return function.call(self, arguments)
+
+    

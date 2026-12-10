@@ -22,6 +22,15 @@ class expression(Stmt):
     def accept(self, visitor):
         return visitor.visitExpressionStmt(self)
 
+class Function(Stmt):
+    def __init__(self, name, params, body):
+        self.name = name
+        self.params = params
+        self.body = body
+
+    def accept(self, visitor):
+        return visitor.visitFunctionStmt(self)
+
 class If(Stmt):
     def __init__(self, condition, thenBranch, elseBranch):
         self.condition = condition
@@ -37,6 +46,14 @@ class Print(Stmt):
 
     def accept(self, visitor):
         return visitor.visitPrintStmt(self)
+
+class Return(Stmt):
+    def __init__(self, keyword, value):
+        self.keyword = keyword
+        self.value = value
+
+    def accept(self, visitor):
+        return visitor.visitReturnStmt(self)
     
 class Var(Stmt):
     def __init__(self, name, initializer):
@@ -76,7 +93,7 @@ class literal(Expr):
         self.value = value
 
     def accept(self, visitor):
-            return visitor.visitLiteralExpr(self)
+        return visitor.visitLiteralExpr(self)
 
 class Logical(Expr):
     def __init__(self, left, operator, right):
@@ -85,14 +102,23 @@ class Logical(Expr):
         self.right = right
 
     def accept(self, visitor):
-            return visitor.visitLogicalExpr(self)
+        return visitor.visitLogicalExpr(self)
+
+class Call(Expr):
+    def __init__(self, callee, paren, arguments):
+        self.callee = callee
+        self.paren = paren
+        self.arguments = arguments
+
+    def accept(self, visitor):
+        return visitor.visitCallExpr(self)
     
 class grouping(Expr):
     def __init__(self, expression):
         self.expression = expression
 
     def accept(self, visitor):
-            return visitor.visitGroupingExpr(self)
+        return visitor.visitGroupingExpr(self)
 
 class unary(Expr):
     def __init__(self, operator, right):
@@ -100,7 +126,7 @@ class unary(Expr):
         self.right = right
 
     def accept(self, visitor):
-            return visitor.visitUnaryExpr(self)
+        return visitor.visitUnaryExpr(self)
     
 class variable(Expr):
     def __init__(self, name):

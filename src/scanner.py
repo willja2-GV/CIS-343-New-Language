@@ -44,6 +44,8 @@ class scanner():
                 self.addToken(TokenType.SEMICOLON)
             case '*':
                 self.addToken(TokenType.STAR)
+            case '$':
+                self.addToken(TokenType.DOLLAR)
             case '!':
                 if self.match('='):
                     self.addToken(TokenType.BANG_EQUAL)

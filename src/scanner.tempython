@@ -1,2 +1,58 @@
-if (true)
-    var x = 10;
+fun prime(n) {
+  if (!$n){
+    print n;
+    print "error";
+    return;
+  }
+  if (n < 1){
+    print n;
+    print "error";
+    return;
+  }
+  if (n == 1){
+    print n;
+    print "not a prime number";
+    return;
+  }
+  for (var i = 1; i < n; i = i + 1){
+    for (var j = 1; j < n; j = j + 1){
+      if (i * j == n){
+        print n;
+        print "not a prime number";
+        return;
+      }
+    }
+  }
+  print n;
+  print "is a prime number";
+}
+
+
+prime(2);
+prime(1021);
+prime(1023);
+prime(9);
+prime(3.14);
+prime(0);
+prime(-3);
+prime("42");
+
+
+fun foodStockpile(variety, nutrition){
+  var shelterReadiness = false;
+  if (variety >= 10){
+    shelterReadiness = true;
+  }
+    if (nutrition == "good"){
+      shelterReadiness = true;
+    }
+  else{
+    shelterReadiness = false;
+  }
+  print "readiness";
+  print shelterReadiness;
+}
+
+foodStockpile(2, "bad");
+foodStockpile(11, "bad");
+foodStockpile(16, "good");
